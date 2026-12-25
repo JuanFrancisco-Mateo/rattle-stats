@@ -1,0 +1,53 @@
+//! stats — read numbers from stdin and print count, sum, min, max and mean.
+//!
+//! Written in Rattle (https://github.com/anthropics/rattle), in its Rust dialect.
+//! Building this crate runs Rattle's checker on it (see the theorem/verdict steps
+//! of `rattle_binary`); no proofs are written by hand.
+
+#![dialect(Rust)]
+
+use std::io::{self, Read};
+
+fn main() -> std::process::ExitCode {
+    let mut input = String::new();
+    if io::stdin().read_to_string(&mut input).is_err() {
+        eprintln!("could not read stdin");
+        return std::process::ExitCode::FAILURE;
+    }
+
+    let mut count: usize = 0;
+    let mut sum: i64 = 0;
+    let mut min: i64 = i64::MAX;
+    let mut max: i64 = i64::MIN;
+
+    for token in input.split_whitespace() {
+        match token.parse::<i64>() {
+            Ok(v) => {
+                count += 1;
+                sum += v;
+                if v < min {
+                    min = v;
+                }
+                if v > max {
+                    max = v;
+                }
+            }
+            Err(_) => {
+                eprintln!("not a number: {token}");
+                return std::process::ExitCode::FAILURE;
+            }
+        }
+    }
+
+    if count == 0 {
+        println!("count\t0");
+        return std::process::ExitCode::SUCCESS;
+    }
+
+    println!("count\t{count}");
+    println!("sum\t{sum}");
+    println!("min\t{min}");
+    println!("max\t{max}");
+    println!("mean\t{:.4}", sum as f64 / count as f64);
+    std::process::ExitCode::SUCCESS
+}
